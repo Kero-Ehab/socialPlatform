@@ -208,7 +208,10 @@ export const allActivePosts = asyncHandler(async(req, res, next)=>{
 
 
 ///////// 1 get comments for each
-    
+
+
+
+
     // const posts = await Post.find({isDeleted:false}).populate({
     //     path:"user",
     //     select: "userName profilePicture.secure_url"
@@ -222,24 +225,35 @@ export const allActivePosts = asyncHandler(async(req, res, next)=>{
 ////////////////////////////////////////////////////////////////////////////////
 
 
-/////// 2 stream
+// /////// 2 stream
 
-    const cursor = Post.find({isDeleted:false}).cursor();
-    let results=[];
-    for (
-        let post = await cursor.next(); 
-        post!=null; 
-        post = await cursor.next()
-    ){
-        const comments = await Comment.find({post: post._id, isDeleted:false});
-        results.push({post, comments});
-    }
+//     const cursor = Post.find({isDeleted:false}).cursor();
+//     let results=[];
+//     for (
+//         let post = await cursor.next(); 
+//         post!=null; 
+//         post = await cursor.next()
+//     ){
+//         const comments = await Comment.find({post: post._id, isDeleted:false});
+//         results.push({post, comments});
+//     }
 
 
     // 3 save comments in post 
 
 
     // 4 virtual populate
+    //////////////////////////////////////
+
+
+    const {page} =req.query;
+
+    const results = await Post.find({isDeleted:false}).populate({
+        path:"user",
+        select: "userName profilePicture.secure_url"
+    }).paginate(page)
+
+
 
     return res.json({success: true, results})
 })

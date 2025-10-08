@@ -25,14 +25,47 @@ const postSchema = new Schema({
     toObject:{virtuals:true}
 })
 
+
+
+
+
 postSchema.virtual("comments",{
     ref:"Comment",//second collection
     foreignField:"post",//forgienKey
     localField:"_id",//primaryKey
     //justOne:true,
-    
 
 })
+
+
+
+// query {}, skip, limit, select, populate
+//obj {name: "ahmed"} obj.age = 20
+
+    // data currrentPage totalItems totalPages itemsPerPage
+    
+
+postSchema.query.paginate = async function (page){
+
+    page = page ? page : 1;
+        const limit = 2 ;
+        const skip = limit  * (page-1)
+    // this >> query  ref to any thing before .pagination
+
+    // data currentPage totalItems totalPages itemsPerPage
+
+    const data = await this.skip(skip).limit(limit);
+    const items = await this.model.countDocuments();
+
+    return {
+        data,
+        currentPage: page,
+        totalItems: items,
+        totalPages:Math.ceil(items/limit),
+        itemsPerPage: data.length,
+    };
+
+}
 
 //model
 const Post =  model ("Post", postSchema); 

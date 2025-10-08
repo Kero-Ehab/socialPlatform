@@ -82,6 +82,7 @@ router.get(
     "/all/active", 
     isAuthenticated, 
     isAuthorized(endPoints.getPost),
+    validation(postSchemas.allActivePosts),
     postService.allActivePosts
 )
 
